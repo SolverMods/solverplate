@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag wydania (np. v1.0.0)"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            os: windows-latest
+          - name: linux-x64
+            os: ubuntu-22.04
+    defaults:
+      run:
+        shell: bash
+        working-directory: zrodla
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: zrodla
+
+      - name: Zależności systemowe (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libxkbcommon-dev libwayland-dev \
+            libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libgl1-mesa-dev
+
+      - name: Testy
+        run: cargo test --release
+
+      - name: Kompilacja
+        run: cargo build --release
+
+      - name: Pakowanie
+        run: |
+          mkdir -p ../dist
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp target/release/generator-tablic.exe ../dist/generator-tablic-windows-x64.exe
+          else
+            cp target/release/generator-tablic ../dist/generator-tablic
+            chmod +x ../dist/generator-tablic
+            tar -czf ../dist/generator-tablic-linux-x64.tar.gz -C ../dist generator-tablic
+            rm ../dist/generator-tablic
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist/*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Czcionki
+        run: zip -r dist/czcionki-tablice-pl.zip czcionka
+
+      - name: Wydanie
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "Generator tablic $TAG" --generate-notes --target "$GITHUB_SHA"
+          fi

@@ -1,0 +1,31 @@
+[package]
+name = "generator-tablic"
+version = "1.0.0"
+edition = "2021"
+description = "Generator polskich tablic rejestracyjnych w stylu menu openOMSI"
+build = "build.rs"
+
+[[bin]]
+name = "generator-tablic"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.37", default-features = false, features = ["glow", "clipboard"] }
+tiny-skia = "0.12"
+rfd = "0.15"
+arboard = "3"
+
+# Na Linuksie winit potrzebuje co najmniej jednego backendu okien.
+[target.'cfg(target_os = "linux")'.dependencies]
+eframe = { version = "0.37", default-features = false, features = ["glow", "clipboard", "x11", "wayland"] }
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+
+[profile.dev]
+opt-level = 1

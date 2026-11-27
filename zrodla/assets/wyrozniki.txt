@@ -1,0 +1,452 @@
+AGM;powiat grodziski;mazowieckie
+AGR;powiat grójecki;mazowieckie
+APL;powiat płocki;mazowieckie
+APR;powiat pruszkowski;mazowieckie
+BAU;powiat augustowski;podlaskie
+BBI;powiat bielski;podlaskie
+BGR;powiat grajewski;podlaskie
+BHA;powiat hajnowski;podlaskie
+BI;Białystok;podlaskie
+BIA;powiat białostocki;podlaskie
+BIB;powiat białostocki;podlaskie
+BKL;powiat kolneński;podlaskie
+BL;Łomża;podlaskie
+BLM;powiat łomżyński;podlaskie
+BMN;powiat moniecki;podlaskie
+BS;Suwałki;podlaskie
+BSE;powiat sejneński;podlaskie
+BSI;powiat siemiatycki;podlaskie
+BSK;powiat sokólski;podlaskie
+BSU;powiat suwalski;podlaskie
+BWM;powiat wysokomazowiecki;podlaskie
+BZA;powiat zambrowski;podlaskie
+CAL;powiat aleksandrowski;kujawsko-pomorskie
+CB;Bydgoszcz;kujawsko-pomorskie
+CBC;powiat bydgoski;kujawsko-pomorskie
+CBR;powiat brodnicki;kujawsko-pomorskie
+CBY;powiat bydgoski;kujawsko-pomorskie
+CCH;powiat chełmiński;kujawsko-pomorskie
+CG;Grudziądz;kujawsko-pomorskie
+CGD;powiat golubsko-dobrzyński;kujawsko-pomorskie
+CGR;powiat grudziądzki;kujawsko-pomorskie
+CIN;powiat inowrocławski;kujawsko-pomorskie
+CLI;powiat lipnowski;kujawsko-pomorskie
+CMG;powiat mogileński;kujawsko-pomorskie
+CNA;powiat nakielski;kujawsko-pomorskie
+CRA;powiat radziejowski;kujawsko-pomorskie
+CRY;powiat rypiński;kujawsko-pomorskie
+CSE;powiat sępoleński;kujawsko-pomorskie
+CSW;powiat świecki;kujawsko-pomorskie
+CT;Toruń;kujawsko-pomorskie
+CTR;powiat toruński;kujawsko-pomorskie
+CTU;powiat tucholski;kujawsko-pomorskie
+CW;Włocławek;kujawsko-pomorskie
+CWA;powiat wąbrzeski;kujawsko-pomorskie
+CWL;powiat włocławski;kujawsko-pomorskie
+CZN;powiat żniński;kujawsko-pomorskie
+DB;Wałbrzych;dolnośląskie
+DBA;powiat wałbrzyski;dolnośląskie
+DBL;powiat bolesławiecki;dolnośląskie
+DDZ;powiat dzierżoniowski;dolnośląskie
+DGL;powiat głogowski;dolnośląskie
+DGR;powiat górowski;dolnośląskie
+DJ;Jelenia Góra;dolnośląskie
+DJA;powiat jaworski;dolnośląskie
+DJE;powiat karkonoski;dolnośląskie
+DKA;powiat kamiennogórski;dolnośląskie
+DKL;powiat kłodzki;dolnośląskie
+DL;Legnica;dolnośląskie
+DLB;powiat lubański;dolnośląskie
+DLE;powiat legnicki;dolnośląskie
+DLU;powiat lubiński;dolnośląskie
+DLW;powiat lwówecki;dolnośląskie
+DMI;powiat milicki;dolnośląskie
+DOA;powiat oławski;dolnośląskie
+DOL;powiat oleśnicki;dolnośląskie
+DPL;powiat polkowicki;dolnośląskie
+DSR;powiat średzki;dolnośląskie
+DST;powiat strzeliński;dolnośląskie
+DSW;powiat świdnicki;dolnośląskie
+DTR;powiat trzebnicki;dolnośląskie
+DW;Wrocław;dolnośląskie
+DWL;powiat wołowski;dolnośląskie
+DWR;powiat wrocławski;dolnośląskie
+DWW;powiat wrocławski;dolnośląskie
+DX;Wrocław;dolnośląskie
+DZA;powiat ząbkowicki;dolnośląskie
+DZG;powiat zgorzelecki;dolnośląskie
+DZL;powiat złotoryjski;dolnośląskie
+EBE;powiat bełchatowski;łódzkie
+EBR;powiat brzeziński;łódzkie
+ED;Łódź;łódzkie
+EKU;powiat kutnowski;łódzkie
+EL;Łódź;łódzkie
+ELA;powiat łaski;łódzkie
+ELC;powiat łowicki;łódzkie
+ELE;powiat łęczycki;łódzkie
+ELW;powiat łódzki wschodni;łódzkie
+EOP;powiat opoczyński;łódzkie
+EP;Piotrków Trybunalski;łódzkie
+EPA;powiat pabianicki;łódzkie
+EPD;powiat poddębicki;łódzkie
+EPI;powiat piotrkowski;łódzkie
+EPJ;powiat pajęczański;łódzkie
+ERA;powiat radomszczański;łódzkie
+ERW;powiat rawski;łódzkie
+ES;Skierniewice;łódzkie
+ESI;powiat sieradzki;łódzkie
+ESK;powiat skierniewicki;łódzkie
+ETM;powiat tomaszowski;łódzkie
+EWE;powiat wieruszowski;łódzkie
+EWI;powiat wieluński;łódzkie
+EZD;powiat zduńskowolski;łódzkie
+EZG;powiat zgierski;łódzkie
+FG;Gorzów Wielkopolski;lubuskie
+FGW;powiat gorzowski;lubuskie
+FKR;powiat krośnieński;lubuskie
+FMI;powiat międzyrzecki;lubuskie
+FNW;powiat nowosolski;lubuskie
+FSD;powiat strzelecko-drezdenecki;lubuskie
+FSL;powiat słubicki;lubuskie
+FSU;powiat sulęciński;lubuskie
+FSW;powiat świebodziński;lubuskie
+FWS;powiat wschowski;lubuskie
+FZ;Zielona Góra;lubuskie
+FZA;powiat żarski;lubuskie
+FZG;powiat żagański;lubuskie
+FZI;powiat zielonogórski;lubuskie
+GA;Gdynia;pomorskie
+GBY;powiat bytowski;pomorskie
+GCH;powiat chojnicki;pomorskie
+GCZ;powiat człuchowski;pomorskie
+GD;Gdańsk;pomorskie
+GDA;powiat gdański;pomorskie
+GKA;powiat kartuski;pomorskie
+GKS;powiat kościerski;pomorskie
+GKW;powiat kwidzyński;pomorskie
+GKY;powiat kartuski;pomorskie
+GKZ;powiat kartuski;pomorskie
+GLE;powiat lęborski;pomorskie
+GMB;powiat malborski;pomorskie
+GND;powiat nowodworski;pomorskie
+GPU;powiat pucki;pomorskie
+GS;Słupsk;pomorskie
+GSL;powiat słupski;pomorskie
+GSP;Sopot;pomorskie
+GST;powiat starogardzki;pomorskie
+GSZ;powiat sztumski;pomorskie
+GTC;powiat tczewski;pomorskie
+GWE;powiat wejherowski;pomorskie
+GWO;powiat wejherowski;pomorskie
+IBI;powiat bielski;śląskie
+ICI;powiat cieszyński;śląskie
+IGL;powiat gliwicki;śląskie
+IPS;powiat pszczyński;śląskie
+IRC;powiat raciborski;śląskie
+ITA;powiat tarnogórski;śląskie
+JTA;powiat tarnowski;małopolskie
+JWA;powiat wadowicki;małopolskie
+KBA;powiat bocheński;małopolskie
+KBC;powiat bocheński;małopolskie
+KBR;powiat brzeski;małopolskie
+KCH;powiat chrzanowski;małopolskie
+KDA;powiat dąbrowski;małopolskie
+KGR;powiat gorlicki;małopolskie
+KK;Kraków;małopolskie
+KLI;powiat limanowski;małopolskie
+KMI;powiat miechowski;małopolskie
+KMY;powiat myślenicki;małopolskie
+KN;Nowy Sącz;małopolskie
+KNS;powiat nowosądecki;małopolskie
+KNT;powiat nowotarski;małopolskie
+KOL;powiat olkuski;małopolskie
+KOS;powiat oświęcimski;małopolskie
+KPR;powiat proszowicki;małopolskie
+KR;Kraków;małopolskie
+KRA;powiat krakowski;małopolskie
+KRK;powiat krakowski;małopolskie
+KSU;powiat suski;małopolskie
+KT;Tarnów;małopolskie
+KTA;powiat tarnowski;małopolskie
+KTT;powiat tatrzański;małopolskie
+KWA;powiat wadowicki;małopolskie
+KWI;powiat wielicki;małopolskie
+LB;Biała Podlaska;lubelskie
+LBI;powiat bialski;lubelskie
+LBL;powiat biłgorajski;lubelskie
+LC;Chełm;lubelskie
+LCH;powiat chełmski;lubelskie
+LHR;powiat hrubieszowski;lubelskie
+LJA;powiat janowski;lubelskie
+LKR;powiat kraśnicki;lubelskie
+LKS;powiat krasnostawski;lubelskie
+LLB;powiat lubartowski;lubelskie
+LLE;powiat łęczyński;lubelskie
+LLU;powiat łukowski;lubelskie
+LOP;powiat opolski;lubelskie
+LPA;powiat parczewski;lubelskie
+LPU;powiat puławski;lubelskie
+LRA;powiat radzyński;lubelskie
+LRY;powiat rycki;lubelskie
+LSW;powiat świdnicki;lubelskie
+LTM;powiat tomaszowski;lubelskie
+LU;Lublin;lubelskie
+LUB;powiat lubelski;lubelskie
+LVB;powiat lubelski;lubelskie
+LWL;powiat włodawski;lubelskie
+LZ;Zamość;lubelskie
+LZA;powiat zamojski;lubelskie
+MO;Poznań;wielkopolskie
+MTU;powiat turecki;wielkopolskie
+NBA;powiat bartoszycki;warmińsko-mazurskie
+NBR;powiat braniewski;warmińsko-mazurskie
+NDZ;powiat działdowski;warmińsko-mazurskie
+NE;Elbląg;warmińsko-mazurskie
+NEB;powiat elbląski;warmińsko-mazurskie
+NEL;powiat ełcki;warmińsko-mazurskie
+NGI;powiat giżycki;warmińsko-mazurskie
+NGO;powiat gołdapski;warmińsko-mazurskie
+NIL;powiat iławski;warmińsko-mazurskie
+NKE;powiat kętrzyński;warmińsko-mazurskie
+NLI;powiat lidzbarski;warmińsko-mazurskie
+NMR;powiat mrągowski;warmińsko-mazurskie
+NNI;powiat nidzicki;warmińsko-mazurskie
+NNM;powiat nowomiejski;warmińsko-mazurskie
+NO;Olsztyn;warmińsko-mazurskie
+NOE;powiat olecki;warmińsko-mazurskie
+NOL;powiat olsztyński;warmińsko-mazurskie
+NOS;powiat ostródzki;warmińsko-mazurskie
+NOT;powiat ostródzki;warmińsko-mazurskie
+NOX;powiat ostródzki;warmińsko-mazurskie
+NPI;powiat piski;warmińsko-mazurskie
+NSZ;powiat szczycieński;warmińsko-mazurskie
+NWE;powiat węgorzewski;warmińsko-mazurskie
+OB;powiat brzeski;opolskie
+OGL;powiat głubczycki;opolskie
+OK;powiat kędzierzyńsko-kozielski;opolskie
+OKL;powiat kluczborski;opolskie
+OKR;powiat krapkowicki;opolskie
+ONA;powiat namysłowski;opolskie
+ONX;powiat nyski;opolskie
+ONY;powiat nyski;opolskie
+OOL;powiat oleski;opolskie
+OP;Opole;opolskie
+OPO;powiat opolski;opolskie
+OPR;powiat prudnicki;opolskie
+OST;powiat strzelecki;opolskie
+PA;Kalisz;wielkopolskie
+PCH;powiat chodzieski;wielkopolskie
+PCT;powiat czarnkowsko-trzcianecki;wielkopolskie
+PGN;powiat gnieźnieński;wielkopolskie
+PGO;powiat grodziski;wielkopolskie
+PGS;powiat gostyński;wielkopolskie
+PJA;powiat jarociński;wielkopolskie
+PK;Kalisz;wielkopolskie
+PKA;powiat kaliski;wielkopolskie
+PKE;powiat kępiński;wielkopolskie
+PKL;powiat kolski;wielkopolskie
+PKN;powiat koniński;wielkopolskie
+PKO;Konin;wielkopolskie
+PKR;powiat krotoszyński;wielkopolskie
+PKS;powiat kościański;wielkopolskie
+PL;Leszno;wielkopolskie
+PLE;powiat leszczyński;wielkopolskie
+PMI;powiat międzychodzki;wielkopolskie
+PN;Konin;wielkopolskie
+PNT;powiat nowotomyski;wielkopolskie
+PO;Poznań;wielkopolskie
+POB;powiat obornicki;wielkopolskie
+POS;powiat ostrowski;wielkopolskie
+POT;powiat ostrzeszowski;wielkopolskie
+POZ;powiat poznański;wielkopolskie
+PP;powiat pilski;wielkopolskie
+PPL;powiat pleszewski;wielkopolskie
+PRA;powiat rawicki;wielkopolskie
+PSE;powiat śremski;wielkopolskie
+PSL;powiat słupecki;wielkopolskie
+PSR;powiat średzki;wielkopolskie
+PSZ;powiat szamotulski;wielkopolskie
+PTU;powiat turecki;wielkopolskie
+PWA;powiat wągrowiecki;wielkopolskie
+PWL;powiat wolsztyński;wielkopolskie
+PWR;powiat wrzesiński;wielkopolskie
+PX;Poznań;wielkopolskie
+PY;Poznań;wielkopolskie
+PZ;powiat poznański;wielkopolskie
+PZL;powiat złotowski;wielkopolskie
+RBI;powiat bieszczadzki;podkarpackie
+RBR;powiat brzozowski;podkarpackie
+RDE;powiat dębicki;podkarpackie
+RJA;powiat jarosławski;podkarpackie
+RJS;powiat jasielski;podkarpackie
+RK;Krosno;podkarpackie
+RKL;powiat kolbuszowski;podkarpackie
+RKR;powiat krośnieński;podkarpackie
+RLA;powiat łańcucki;podkarpackie
+RLE;powiat leżajski;podkarpackie
+RLS;powiat leski;podkarpackie
+RLU;powiat lubaczowski;podkarpackie
+RMI;powiat mielecki;podkarpackie
+RNI;powiat niżański;podkarpackie
+RP;Przemyśl;podkarpackie
+RPR;powiat przemyski;podkarpackie
+RPZ;powiat przeworski;podkarpackie
+RRS;powiat ropczycko-sędziszowski;podkarpackie
+RSA;powiat sanocki;podkarpackie
+RSR;powiat strzyżowski;podkarpackie
+RST;powiat stalowowolski;podkarpackie
+RT;Tarnobrzeg;podkarpackie
+RTA;powiat tarnobrzeski;podkarpackie
+RZ;Rzeszów;podkarpackie
+RZE;powiat rzeszowski;podkarpackie
+RZR;powiat rzeszowski;podkarpackie
+RZZ;powiat rzeszowski;podkarpackie
+SB;Bielsko-Biała;śląskie
+SBE;powiat będziński;śląskie
+SBI;powiat bielski;śląskie
+SBL;powiat bieruńsko-lędziński;śląskie
+SBN;powiat będziński;śląskie
+SC;Częstochowa;śląskie
+SCI;powiat cieszyński;śląskie
+SCN;powiat cieszyński;śląskie
+SCZ;powiat częstochowski;śląskie
+SD;Dąbrowa Górnicza;śląskie
+SE;powiat będziński;śląskie
+SG;Gliwice;śląskie
+SGL;powiat gliwicki;śląskie
+SH;Chorzów;śląskie
+SI;Siemianowice Śląskie;śląskie
+SJ;Jaworzno;śląskie
+SJZ;Jastrzębie-Zdrój;śląskie
+SK;Katowice;śląskie
+SKL;powiat kłobucki;śląskie
+SL;Ruda Śląska;śląskie
+SLU;powiat lubliniecki;śląskie
+SM;Mysłowice;śląskie
+SMI;powiat mikołowski;śląskie
+SMY;powiat myszkowski;śląskie
+SO;Sosnowiec;śląskie
+SPI;Piekary Śląskie;śląskie
+SPS;powiat pszczyński;śląskie
+SR;Rybnik;śląskie
+SRB;powiat rybnicki;śląskie
+SRC;powiat raciborski;śląskie
+SRS;Ruda Śląska;śląskie
+ST;Tychy;śląskie
+STA;powiat tarnogórski;śląskie
+SW;Świętochłowice;śląskie
+SWD;powiat wodzisławski;śląskie
+SWZ;powiat wodzisławski;śląskie
+SY;Bytom;śląskie
+SZ;Zabrze;śląskie
+SZA;powiat zawierciański;śląskie
+SZO;Żory;śląskie
+SZY;powiat żywiecki;śląskie
+TBU;powiat buski;świętokrzyskie
+TJE;powiat jędrzejowski;świętokrzyskie
+TK;Kielce;świętokrzyskie
+TKA;powiat kazimierski;świętokrzyskie
+TKC;powiat kielecki;świętokrzyskie
+TKI;powiat kielecki;świętokrzyskie
+TKM;powiat kielecki;świętokrzyskie
+TKN;powiat konecki;świętokrzyskie
+TKP;powiat kielecki;świętokrzyskie
+TLW;powiat włoszczowski;świętokrzyskie
+TOP;powiat opatowski;świętokrzyskie
+TOS;powiat ostrowiecki;świętokrzyskie
+TPI;powiat pińczowski;świętokrzyskie
+TSA;powiat sandomierski;świętokrzyskie
+TSK;powiat skarżyski;świętokrzyskie
+TST;powiat starachowicki;świętokrzyskie
+TSZ;powiat staszowski;świętokrzyskie
+VW;Wrocław;dolnośląskie
+VWR;powiat wrocławski;dolnośląskie
+VWW;powiat wrocławski;dolnośląskie
+WA;Warszawa Białołęka;mazowieckie
+WB;Warszawa Bemowo;mazowieckie
+WBR;powiat białobrzeski;mazowieckie
+WCI;powiat ciechanowski;mazowieckie
+WD;Warszawa Bielany;mazowieckie
+WE;Warszawa Mokotów;mazowieckie
+WF;Warszawa Praga-Południe;mazowieckie
+WG;powiat garwoliński;mazowieckie
+WGM;powiat grodziski;mazowieckie
+WGR;powiat grójecki;mazowieckie
+WGS;powiat gostyniński;mazowieckie
+WH;Warszawa Praga-Północ;mazowieckie
+WI;Warszawa Śródmieście;mazowieckie
+WJ;Warszawa Targówek;mazowieckie
+WK;Warszawa Ursus;mazowieckie
+WKZ;powiat kozienicki;mazowieckie
+WL;powiat legionowski;mazowieckie
+WLI;powiat lipski;mazowieckie
+WLS;powiat łosicki;mazowieckie
+WM;powiat miński;mazowieckie
+WMA;powiat makowski;mazowieckie
+WML;powiat mławski;mazowieckie
+WN;Warszawa Ursynów;mazowieckie
+WND;powiat nowodworski;mazowieckie
+WO;Ostrołęka;mazowieckie
+WOR;powiat ostrowski;mazowieckie
+WOS;powiat ostrołęcki;mazowieckie
+WOT;powiat otwocki;mazowieckie
+WP;Płock;mazowieckie
+WPA;powiat piaseczyński;mazowieckie
+WPI;powiat piaseczyński;mazowieckie
+WPL;powiat płocki;mazowieckie
+WPN;powiat płoński;mazowieckie
+WPP;powiat pruszkowski;mazowieckie
+WPR;powiat pruszkowski;mazowieckie
+WPS;powiat pruszkowski;mazowieckie
+WPU;powiat pułtuski;mazowieckie
+WPW;powiat piaseczyński;mazowieckie
+WPX;powiat piaseczyński;mazowieckie
+WPY;powiat przysuski;mazowieckie
+WPZ;powiat przasnyski;mazowieckie
+WR;Radom;mazowieckie
+WRA;powiat radomski;mazowieckie
+WS;Siedlce;mazowieckie
+WSC;powiat sochaczewski;mazowieckie
+WSE;powiat sierpecki;mazowieckie
+WSI;powiat siedlecki;mazowieckie
+WSK;powiat sokołowski;mazowieckie
+WSZ;powiat szydłowiecki;mazowieckie
+WT;Warszawa Wawer;mazowieckie
+WU;Warszawa Ochota;mazowieckie
+WV;powiat wołomiński;mazowieckie
+WW;Warszawa Rembertów, Wilanów, Włochy;mazowieckie
+WWE;powiat węgrowski;mazowieckie
+WWL;powiat wołomiński;mazowieckie
+WWY;powiat wyszkowski;mazowieckie
+WX;Warszawa Żoliborz;mazowieckie
+WY;Warszawa Wola;mazowieckie
+WZ;powiat warszawski zachodni;mazowieckie
+WZU;powiat żuromiński;mazowieckie
+WZW;powiat zwoleński;mazowieckie
+WZY;powiat żyrardowski;mazowieckie
+XDA;powiat gdański;pomorskie
+XST;powiat starogardzki;pomorskie
+YJS;powiat jasielski;podkarpackie
+YKR;powiat krośnieński;podkarpackie
+ZBI;powiat białogardzki;zachodniopomorskie
+ZCH;powiat choszczeński;zachodniopomorskie
+ZDR;powiat drawski;zachodniopomorskie
+ZGL;powiat goleniowski;zachodniopomorskie
+ZGR;powiat gryfiński;zachodniopomorskie
+ZGY;powiat gryficki;zachodniopomorskie
+ZK;Koszalin;zachodniopomorskie
+ZKA;powiat kamieński;zachodniopomorskie
+ZKL;powiat kołobrzeski;zachodniopomorskie
+ZKO;powiat koszaliński;zachodniopomorskie
+ZLO;powiat łobeski;zachodniopomorskie
+ZMY;powiat myśliborski;zachodniopomorskie
+ZPL;powiat policki;zachodniopomorskie
+ZPY;powiat pyrzycki;zachodniopomorskie
+ZS;Szczecin;zachodniopomorskie
+ZSD;powiat świdwiński;zachodniopomorskie
+ZSL;powiat sławieński;zachodniopomorskie
+ZST;powiat stargardzki;zachodniopomorskie
+ZSW;Świnoujście;zachodniopomorskie
+ZSZ;powiat szczecinecki;zachodniopomorskie
+ZWA;powiat wałecki;zachodniopomorskie
+ZZ;Szczecin;zachodniopomorskie
