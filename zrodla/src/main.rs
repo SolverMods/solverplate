@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 //! Generator polskich tablic rejestracyjnych.
 //! Krój znaków i układy wg rozporządzenia MI z 8.11.2024 (Dz.U. 2024 poz. 1709); wygląd jak menu openOMSI.
+//! Tablice wzoru 1976: układy wg zarządzenia MK z 15.03.1976 (M.P. nr 14 poz. 67), krój szeroki wg PN-S-73200
+//! (rysunki w skali z zał. 16 do Dz.U. 2017 poz. 2355).
 
 mod dane;
 mod geom;
@@ -22,6 +24,7 @@ const GRUPY: &[(&str, &[Rodzaj])] = &[
     ("Cywilne", &[Rodzaj::Zwyczajna, Rodzaj::Indywidualna, Rodzaj::Zabytkowa, Rodzaj::Elektryczna]),
     ("Czasowe", &[Rodzaj::Tymczasowa, Rodzaj::Badawcza, Rodzaj::Sportowa, Rodzaj::Profesjonalna]),
     ("Specjalne", &[Rodzaj::Dyplomatyczna, Rodzaj::Wojskowa, Rodzaj::Sluzby]),
+    ("Historyczne", &[Rodzaj::Wzor1976]),
 ];
 
 fn main() -> eframe::Result {
@@ -104,6 +107,7 @@ fn ikona() -> egui::IconData {
 
 /// Zapis tablicy bez otwierania okna:
 /// `--zapisz <plik.png|.svg> <rodzaj> <format> <miejsce> <pojazd> [flaga] [nalepka|bez-nalepki] [ostre] [tloczenie] [zielone] [gasienicowy] [px=4]`
+/// Dla rodzaju `wzor1976`: `[probna|cudzoziemska|dyplomatyczna] [otwory]`.
 fn zapisz_z_wiersza_polecen(a: &[String]) -> Result<(), String> {
     let klucz = |s: &str| normalizuj(s);
     let rodzaj = *RODZAJE
@@ -129,11 +133,18 @@ fn zapisz_z_wiersza_polecen(a: &[String]) -> Result<(), String> {
             "tloczenie" => t.tloczenie = true,
             "zielone" => t.zielone = true,
             "gasienicowy" => t.gasienicowy = true,
+            "probna" if rodzaj == Rodzaj::Wzor1976 => t.odmiana = Odmiana76::Probna,
+            "cudzoziemska" if rodzaj == Rodzaj::Wzor1976 => t.odmiana = Odmiana76::Cudzoziemska,
+            "dyplomatyczna" if rodzaj == Rodzaj::Wzor1976 => t.odmiana = Odmiana76::Dyplomatyczna,
+            "otwory" if rodzaj == Rodzaj::Wzor1976 => t.otwory = true,
             inne => match inne.strip_prefix("px=").and_then(|v| v.parse::<f32>().ok()) {
                 Some(v) if (0.5..=40.0).contains(&v) => px = v,
                 _ => return Err(format!("nieznana opcja: {inne}")),
             },
         }
+    }
+    if !t.formaty().contains(&t.format) {
+        return Err(format!("format {} nie występuje dla tej odmiany tablicy", t.format.nazwa()));
     }
     let scena = t.scena();
     let plik = &a[0];
@@ -149,6 +160,21 @@ fn arkusz(plik: &str) {
     let px = 2.0f32;
     let mut obrazy = Vec::new();
     for &r in RODZAJE {
+        if r == Rodzaj::Wzor1976 {
+            for &o in ODMIANY76 {
+                let baza = Tablica::domyslna_76(o, Format::Jedno);
+                let mut wiersz = Vec::new();
+                for &f in baza.formaty() {
+                    let mut t = Tablica::domyslna_76(o, f);
+                    wiersz.push(geom::rasteryzuj(&t.scena(), px));
+                    t.otwory = true;
+                    t.tloczenie = true;
+                    wiersz.push(geom::rasteryzuj(&t.scena(), px));
+                }
+                obrazy.push(wiersz);
+            }
+            continue;
+        }
         let mut wiersz = Vec::new();
         for &f in r.formaty() {
             for &p in r.pasy() {
@@ -246,7 +272,7 @@ impl Aplikacja {
             test_zrzut: std::env::var("GENERATOR_TABLIC_ZRZUT").ok(),
             klatka: 0,
         };
-        // stan początkowy do testów wyglądu: GENERATOR_TABLIC_START="rodzaj,format[,pas[,nalepka[,tłoczenie]]]" (indeksy)
+        // stan początkowy do testów wyglądu: GENERATOR_TABLIC_START="rodzaj,format[,pas[,nalepka[,tłoczenie[,odmiana 1976[,otwory]]]]]" (indeksy)
         if let Ok(s) = std::env::var("GENERATOR_TABLIC_START") {
             let n: Vec<usize> = s.split(',').filter_map(|x| x.trim().parse().ok()).collect();
             if let Some(&r) = n.first().and_then(|i| RODZAJE.get(*i)) {
@@ -259,6 +285,14 @@ impl Aplikacja {
                     a.t.nalepka = nal;
                 }
                 a.t.tloczenie = n.get(4) == Some(&1);
+                if r == Rodzaj::Wzor1976 {
+                    if let Some(&o) = n.get(5).and_then(|i| ODMIANY76.get(*i)) {
+                        let tl = a.t.tloczenie;
+                        a.t = Tablica::domyslna_76(o, f);
+                        a.t.tloczenie = tl;
+                    }
+                    a.t.otwory = n.get(6) == Some(&1);
+                }
             }
         }
         a
@@ -286,7 +320,7 @@ impl Aplikacja {
         if f == Format::Zmniejszona && poprzedni != Format::Zmniejszona {
             self.t.miejsce = self.t.miejsce.chars().take(1).collect();
         }
-        let wzor = Tablica::domyslna(self.t.rodzaj, f);
+        let wzor = if self.t.rodzaj == Rodzaj::Wzor1976 { Tablica::domyslna_76(self.t.odmiana, f) } else { Tablica::domyslna(self.t.rodzaj, f) };
         if !self.t.miejsce_zgodne() {
             self.t.miejsce = wzor.miejsce.clone();
         }
@@ -299,6 +333,22 @@ impl Aplikacja {
                 self.t.losuj(&mut self.los);
             }
         }
+        self.lista = None;
+    }
+
+    fn zmien_odmiane(&mut self, o: Odmiana76) {
+        if o == self.t.odmiana {
+            return;
+        }
+        let mut n = Tablica::domyslna_76(o, self.t.format);
+        n.zaokraglone = self.t.zaokraglone;
+        n.tloczenie = self.t.tloczenie;
+        n.otwory = self.t.otwory;
+        // wyróżnik województwa zostaje (dyplomatyczne miały zawsze WA)
+        if o != Odmiana76::Dyplomatyczna && self.t.odmiana != Odmiana76::Dyplomatyczna && self.t.miejsce_zgodne() {
+            n.miejsce = self.t.miejsce.clone();
+        }
+        self.t = n;
         self.lista = None;
     }
 
@@ -368,8 +418,9 @@ impl Aplikacja {
         }
 
         let stopka = pos2(obszar.min.x + 22.0, obszar.max.y - 34.0);
+        let zrodlo = if self.t.rodzaj == Rodzaj::Wzor1976 { "M.P. 1976 nr 14 poz. 67, PN-S-73200" } else { "Dz.U. 2024 poz. 1709, zał. 12" };
         ui.painter().text(stopka, Align2::LEFT_CENTER, "Krój i układ znaków:", czcionka(11.5, Waga::Zwykla), MUTED);
-        ui.painter().text(stopka + vec2(0.0, 16.0), Align2::LEFT_CENTER, "Dz.U. 2024 poz. 1709, zał. 12", czcionka(11.5, Waga::Srednia), TEXT_2);
+        ui.painter().text(stopka + vec2(0.0, 16.0), Align2::LEFT_CENTER, zrodlo, czcionka(11.5, Waga::Srednia), TEXT_2);
     }
 
     fn pozycja_nawigacji(&mut self, ui: &mut Ui, r: Rodzaj) {
@@ -384,11 +435,12 @@ impl Aplikacja {
         let (tlo, znaki) = r.barwy();
         let sw = Rect::from_min_size(pos2(rect.min.x + 10.0, rect.center().y - 7.0), vec2(26.0, 14.0));
         ui.painter().rect_filled(sw, CornerRadius::same(3), c32(tlo));
-        if r != Rodzaj::Dyplomatyczna {
+        let bez_pasa = r == Rodzaj::Dyplomatyczna || r == Rodzaj::Wzor1976;
+        if !bez_pasa {
             ui.painter().rect_filled(Rect::from_min_size(sw.min, vec2(6.0, 14.0)), CornerRadius { nw: 3, sw: 3, ne: 0, se: 0 }, c32(NIEBIESKI_UE));
         }
         ui.painter().rect_stroke(sw, CornerRadius::same(3), Stroke::new(1.2, c32(znaki)), StrokeKind::Inside);
-        let kx = if r == Rodzaj::Dyplomatyczna { sw.min.x + 6.0 } else { sw.min.x + 10.0 };
+        let kx = if bez_pasa { sw.min.x + 6.0 } else { sw.min.x + 10.0 };
         ui.painter().rect_filled(Rect::from_min_max(pos2(kx, sw.center().y - 1.5), pos2(sw.max.x - 5.0, sw.center().y + 1.5)), CornerRadius::same(1), c32(znaki));
         let kolor = if on || h { TEXT } else { TEXT_2 };
         ui.painter().text(pos2(rect.min.x + 48.0, rect.center().y), Align2::LEFT_CENTER, r.nazwa(), czcionka(14.0, Waga::Srednia), kolor);
@@ -412,6 +464,12 @@ impl Aplikacja {
         tytul_sekcji(ui, "Format tablicy");
         self.kafelki_formatu(ui);
 
+        if r == Rodzaj::Wzor1976 {
+            ui.add_space(10.0);
+            tytul_sekcji(ui, "Odmiana");
+            self.kafelki_odmiany(ui);
+        }
+
         if r.pasy().len() > 1 {
             ui.add_space(10.0);
             tytul_sekcji(ui, "Oznaczenie kraju");
@@ -429,19 +487,23 @@ impl Aplikacja {
 
         ui.add_space(10.0);
         tytul_sekcji(ui, "Wygląd");
-        let etykieta = if r.tymczasowa() { "Nalepka ważności" } else { "Nalepka legalizacyjna" };
-        tekst(ui, etykieta, czcionka(12.5, Waga::Srednia), TEXT_2);
-        let wyb = match self.t.nalepka {
-            Nalepka::Brak => 0,
-            Nalepka::Miejsce => 1,
-            Nalepka::Jest => 2,
-        };
-        if let Some(i) = segmenty(ui, &["Brak", "Miejsce", "Naklejona"], wyb) {
-            self.t.nalepka = [Nalepka::Brak, Nalepka::Miejsce, Nalepka::Jest][i];
+        if r == Rodzaj::Wzor1976 {
+            przelacznik(ui, &mut self.t.otwory, "Otwory montażowe", "cztery otwory 9 × 7 mm jak na wzorach z 1976 r.");
+        } else {
+            let etykieta = if r.tymczasowa() { "Nalepka ważności" } else { "Nalepka legalizacyjna" };
+            tekst(ui, etykieta, czcionka(12.5, Waga::Srednia), TEXT_2);
+            let wyb = match self.t.nalepka {
+                Nalepka::Brak => 0,
+                Nalepka::Miejsce => 1,
+                Nalepka::Jest => 2,
+            };
+            if let Some(i) = segmenty(ui, &["Brak", "Miejsce", "Naklejona"], wyb) {
+                self.t.nalepka = [Nalepka::Brak, Nalepka::Miejsce, Nalepka::Jest][i];
+            }
+            ui.add_space(2.0);
         }
-        ui.add_space(2.0);
         przelacznik(ui, &mut self.t.zaokraglone, "Zaokrąglone naroża znaków", "jak po tłoczeniu; wyłącz, aby uzyskać ostry wzór");
-        przelacznik(ui, &mut self.t.tloczenie, "Efekt tłoczenia", "cień i odblask wypukłych znaków oraz ramki");
+        przelacznik(ui, &mut self.t.tloczenie, "Efekt tłoczenia", if r == Rodzaj::Wzor1976 { "cień i odblask wypukłych znaków oraz obrzeża" } else { "cień i odblask wypukłych znaków oraz ramki" });
         if r == Rodzaj::Indywidualna {
             przelacznik(ui, &mut self.t.zielone, "Zielone tło", "pojazd elektryczny lub napędzany wodorem");
         }
@@ -458,8 +520,41 @@ impl Aplikacja {
         ui.add_space(6.0);
     }
 
+    /// Odmiany tablic wzoru 1976: barwa tła i układ numeru.
+    fn kafelki_odmiany(&mut self, ui: &mut Ui) {
+        let szer = ((ui.available_width() - 8.0) / 2.0).floor();
+        let mut klik = None;
+        for para in ODMIANY76.chunks(2) {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing = vec2(8.0, 6.0);
+                for &o in para {
+                    let (rect, resp) = ui.allocate_exact_size(vec2(szer, 50.0), Sense::click());
+                    let on = self.t.odmiana == o;
+                    let tlo = if on { akcent_miekki(SURFACE) } else if resp.hovered() { SURFACE_3 } else { SURFACE_2 };
+                    ui.painter().rect_filled(rect, CornerRadius::same(R_SM), tlo);
+                    if on {
+                        ui.painter().rect_stroke(rect, CornerRadius::same(R_SM), Stroke::new(2.0, ACCENT), StrokeKind::Inside);
+                    }
+                    let (barwa_tla, barwa_znakow) = o.barwy();
+                    let mini = Rect::from_center_size(pos2(rect.min.x + 30.0, rect.center().y), vec2(36.0, 12.0));
+                    ui.painter().rect_filled(mini, CornerRadius::same(2), c32(barwa_tla));
+                    ui.painter().rect_stroke(mini, CornerRadius::same(2), Stroke::new(1.0, Color32::from_gray(96)), StrokeKind::Outside);
+                    ui.painter().rect_filled(Rect::from_min_max(pos2(mini.min.x + 5.0, mini.center().y - 1.5), pos2(mini.max.x - 5.0, mini.center().y + 1.5)), CornerRadius::same(1), c32(barwa_znakow));
+                    ui.painter().text(pos2(rect.min.x + 56.0, rect.min.y + 17.0), Align2::LEFT_CENTER, o.nazwa(), czcionka(14.0, Waga::Polgruba), TEXT);
+                    ui.painter().with_clip_rect(rect).text(pos2(rect.min.x + 56.0, rect.min.y + 34.0), Align2::LEFT_CENTER, o.opis(), czcionka(12.0, Waga::Zwykla), MUTED);
+                    if resp.on_hover_cursor(CursorIcon::PointingHand).clicked() {
+                        klik = Some(o);
+                    }
+                }
+            });
+        }
+        if let Some(o) = klik {
+            self.zmien_odmiane(o);
+        }
+    }
+
     fn kafelki_formatu(&mut self, ui: &mut Ui) {
-        let formaty = self.t.rodzaj.formaty();
+        let formaty = self.t.formaty();
         let szer = ((ui.available_width() - 8.0) / 2.0).floor();
         let mut klik = None;
         for para in formaty.chunks(2) {
@@ -475,7 +570,7 @@ impl Aplikacja {
                         ui.painter().rect_stroke(rect, CornerRadius::same(R_SM), Stroke::new(2.0, ACCENT), StrokeKind::Inside);
                     }
                     // miniatura w proporcjach tablicy
-                    let (wmm, hmm) = f.wymiary();
+                    let (wmm, hmm) = self.t.wymiary_formatu(f);
                     let sk = (36.0 / wmm).min(24.0 / hmm);
                     let mini = Rect::from_center_size(pos2(rect.min.x + 30.0, rect.center().y), vec2(wmm * sk, hmm * sk));
                     let km = if on { ACCENT } else { TEXT_2 };
@@ -755,7 +850,7 @@ impl Aplikacja {
     // ----------------------------------------------------------------------- podgląd
 
     fn scena(&mut self, ui: &mut Ui, rect: Rect) {
-        let (wmm, hmm) = self.t.format.wymiary();
+        let (wmm, hmm) = self.t.wymiary();
         let dost = Rect::from_min_max(pos2(rect.min.x + 36.0, rect.min.y + 76.0), pos2(rect.max.x - 36.0, rect.max.y - 56.0));
         let skala = (dost.width() / wmm).min(dost.height() / hmm).clamp(0.4, 3.6);
         let ppp = ui.ctx().pixels_per_point();
@@ -788,9 +883,8 @@ impl Aplikacja {
         }
 
         // podpis
-        let f = self.t.format;
-        let kroj = f.kroj();
-        ui.painter().text(pos2(rect.min.x + 20.0, rect.min.y + 26.0), Align2::LEFT_CENTER, f.tytul(), czcionka(16.0, Waga::Polgruba), TEXT);
+        let kroj = self.t.kroj();
+        ui.painter().text(pos2(rect.min.x + 20.0, rect.min.y + 26.0), Align2::LEFT_CENTER, self.t.tytul_formatu(), czcionka(16.0, Waga::Polgruba), TEXT);
         ui.painter().text(
             pos2(rect.min.x + 20.0, rect.min.y + 47.0),
             Align2::LEFT_CENTER,

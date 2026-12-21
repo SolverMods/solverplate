@@ -19,6 +19,8 @@ Wszystkie wersje: [Releases](https://github.com/SolverMods/solverplate/releases)
 
 - **Rodzaje tablic:** zwyczajne, indywidualne, zabytkowe, elektryczne, tymczasowe, badawcze,
   sportowe, profesjonalne, dyplomatyczne, wojskowe i służb państwowych.
+- **Tablice wzoru 1976 (czarne):** zwyczajne, próbne, cudzoziemskie i dyplomatyczne, z szerokim krojem
+  wg PN-S-73200 i układem ze wzorów z M.P. 1976 nr 14 poz. 67.
 - **Formaty:** jednorzędowa, dwurzędowa, zmniejszona, motocyklowa, motorowerowa.
 - **Numery:** 452 wyróżniki powiatów z wyszukiwarką, sprawdzanie zgodności z zasobami i losowanie poprawnych numerów.
 - **Wygląd:** euroband lub flaga PL (2000–2006), nalepka legalizacyjna, ostre lub tłoczone naroża, efekt wytłoczenia.

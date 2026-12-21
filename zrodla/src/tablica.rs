@@ -1,5 +1,6 @@
 //! Model tablicy rejestracyjnej: rodzaje, formaty, zasoby numerów oraz układ znaków
 //! wg załącznika nr 12 do rozporządzenia MI z 8.11.2024 (Dz.U. 2024 poz. 1709), rys. 1 i 8-27.
+//! Tablice wzoru 1976 (czarne): zarządzenie Ministra Komunikacji z 15.03.1976 (M.P. 1976 nr 14 poz. 67).
 
 use crate::dane;
 use crate::geom::*;
@@ -20,6 +21,57 @@ pub enum Rodzaj {
     Dyplomatyczna,
     Wojskowa,
     Sluzby,
+    Wzor1976,
+}
+
+/// Odmiany tablic wzoru 1976 (§ 3 i 4 zarządzenia z 15.03.1976).
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Odmiana76 {
+    Zwyczajna,
+    Probna,
+    Cudzoziemska,
+    Dyplomatyczna,
+}
+
+pub const ODMIANY76: &[Odmiana76] = &[Odmiana76::Zwyczajna, Odmiana76::Probna, Odmiana76::Cudzoziemska, Odmiana76::Dyplomatyczna];
+
+impl Odmiana76 {
+    pub fn nazwa(self) -> &'static str {
+        match self {
+            Odmiana76::Zwyczajna => "Zwyczajna",
+            Odmiana76::Probna => "Próbna",
+            Odmiana76::Cudzoziemska => "Cudzoziemska",
+            Odmiana76::Dyplomatyczna => "Dyplomatyczna",
+        }
+    }
+
+    pub fn opis(self) -> &'static str {
+        match self {
+            Odmiana76::Zwyczajna => "wzór ABC 1234",
+            Odmiana76::Probna => "wzór XAB 1234",
+            Odmiana76::Cudzoziemska => "wzór IAB 1234",
+            Odmiana76::Dyplomatyczna => "wzór WA 12 345",
+        }
+    }
+
+    /// Barwy: (tło, znaki).
+    pub fn barwy(self) -> ([u8; 4], [u8; 4]) {
+        match self {
+            Odmiana76::Zwyczajna => (CZARNY_76, BIALY_76),
+            Odmiana76::Probna => (CZERWONY_76, BIALY_76),
+            Odmiana76::Cudzoziemska => (ZIELONY_76, BIALY_76),
+            Odmiana76::Dyplomatyczna => (NIEBIESKI_76, BIALY_76),
+        }
+    }
+
+    /// Stała pierwsza litera numeru (X - znaki próbne, I - cudzoziemcy).
+    pub fn przedrostek(self) -> Option<char> {
+        match self {
+            Odmiana76::Probna => Some('X'),
+            Odmiana76::Cudzoziemska => Some('I'),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -57,6 +109,7 @@ pub const RODZAJE: &[Rodzaj] = &[
     Rodzaj::Dyplomatyczna,
     Rodzaj::Wojskowa,
     Rodzaj::Sluzby,
+    Rodzaj::Wzor1976,
 ];
 
 pub const BIALY: [u8; 4] = [255, 255, 255, 255];
@@ -69,6 +122,11 @@ pub const NIEBIESKI: [u8; 4] = [20, 80, 160, 255];
 pub const NIEBIESKI_UE: [u8; 4] = [0, 51, 153, 255];
 pub const ZOLTY_UE: [u8; 4] = [255, 204, 0, 255];
 pub const CZERWONY_FLAGI: [u8; 4] = [220, 20, 60, 255];
+pub const CZARNY_76: [u8; 4] = [20, 20, 21, 255];
+pub const BIALY_76: [u8; 4] = [244, 244, 242, 255];
+pub const CZERWONY_76: [u8; 4] = [178, 24, 28, 255];
+pub const ZIELONY_76: [u8; 4] = [28, 104, 58, 255];
+pub const NIEBIESKI_76: [u8; 4] = [22, 70, 150, 255];
 
 impl Rodzaj {
     pub fn nazwa(self) -> &'static str {
@@ -84,6 +142,7 @@ impl Rodzaj {
             Rodzaj::Dyplomatyczna => "Dyplomatyczne",
             Rodzaj::Wojskowa => "Wojskowe",
             Rodzaj::Sluzby => "Służby państwowe",
+            Rodzaj::Wzor1976 => "Wzór 1976",
         }
     }
 
@@ -100,6 +159,7 @@ impl Rodzaj {
             Rodzaj::Dyplomatyczna => "Tablice dyplomatyczne",
             Rodzaj::Wojskowa => "Tablice pojazdów Sił Zbrojnych RP",
             Rodzaj::Sluzby => "Tablice służb państwowych",
+            Rodzaj::Wzor1976 => "Tablice wzoru 1976",
         }
     }
 
@@ -116,6 +176,7 @@ impl Rodzaj {
             Rodzaj::Dyplomatyczna => "Niebieskie tło, białe znaki, bez eurobandu. Trzy pierwsze cyfry oznaczają państwo lub organizację.",
             Rodzaj::Wojskowa => "Pierwsza litera U, druga oznacza przeznaczenie pojazdu. Pojazdy gąsienicowe mają na końcu literę T.",
             Rodzaj::Sluzby => "Pierwsza litera H, druga oznacza służbę (HP – Policja, HW – Straż Graniczna, HC – Służba Celno-Skarbowa…).",
+            Rodzaj::Wzor1976 => "Czarne tablice z lat 1976–2000: dwie litery województwa, litera serii i cztery cyfry, szeroki krój znaków.",
         }
     }
 
@@ -123,7 +184,7 @@ impl Rodzaj {
         use Format::*;
         match self {
             Rodzaj::Zwyczajna | Rodzaj::Zabytkowa | Rodzaj::Elektryczna | Rodzaj::Tymczasowa => &[Jedno, Dwu, Zmniejszona, Motocykl, Motorower],
-            Rodzaj::Indywidualna | Rodzaj::Wojskowa | Rodzaj::Sluzby => &[Jedno, Dwu, Motocykl],
+            Rodzaj::Indywidualna | Rodzaj::Wojskowa | Rodzaj::Sluzby | Rodzaj::Wzor1976 => &[Jedno, Dwu, Motocykl],
             Rodzaj::Badawcza => &[Jedno, Dwu],
             Rodzaj::Sportowa => &[Jedno, Zmniejszona],
             Rodzaj::Profesjonalna | Rodzaj::Dyplomatyczna => &[Jedno, Dwu, Motocykl, Motorower],
@@ -132,7 +193,7 @@ impl Rodzaj {
 
     pub fn pasy(self) -> &'static [Pas] {
         match self {
-            Rodzaj::Dyplomatyczna => &[Pas::Brak],
+            Rodzaj::Dyplomatyczna | Rodzaj::Wzor1976 => &[Pas::Brak],
             _ => &[Pas::Euro, Pas::Flaga],
         }
     }
@@ -147,6 +208,7 @@ impl Rodzaj {
             Rodzaj::Sportowa => (ZOLTY, CZERWONY),
             Rodzaj::Profesjonalna => (BIALY, ZIELONY),
             Rodzaj::Dyplomatyczna => (NIEBIESKI, BIALY),
+            Rodzaj::Wzor1976 => (CZARNY_76, BIALY_76),
         }
     }
 
@@ -227,6 +289,10 @@ pub struct Tablica {
     pub zielone: bool,
     /// wojskowy pojazd gąsienicowy (litera T na końcu)
     pub gasienicowy: bool,
+    /// odmiana tablicy wzoru 1976
+    pub odmiana: Odmiana76,
+    /// otwory montażowe wg wzorów z 1976 r.
+    pub otwory: bool,
 }
 
 // --------------------------------------------------------------------------- zasoby numerów
@@ -247,6 +313,9 @@ const BAD: &[&str] = &["###"];
 const PROF: &[&str] = &["##P##", "##P%@"];
 const SLUZ: &[&str] = &["*###", "##**"];
 const DYPL: &[&str] = &["######"];
+const W76_ZWYCZAJNA: &[&str] = &["*####", "*###*"];
+const W76_CZTERY: &[&str] = &["####"];
+const W76_DYPL: &[&str] = &["#####"];
 const WOJ_SAM: &[&str] = &["#####"];
 const WOJ_MOT: &[&str] = &["####"];
 const INDYW: &[&str] = &["*****", "****", "***", "****#", "***#", "**#", "***##", "**##", "*##", "***#*", "**#*", "*#*"];
@@ -339,9 +408,10 @@ impl Tablica {
             (Rodzaj::Wojskowa, Motocykl) => ("UK", "0275"),
             (Rodzaj::Wojskowa, _) => ("UA", "02757"),
             (Rodzaj::Sluzby, _) => ("HPG", "A496"),
+            (Rodzaj::Wzor1976, _) => ("KW", "U2208"),
         };
         let pas = match rodzaj {
-            Rodzaj::Dyplomatyczna => Pas::Brak,
+            Rodzaj::Dyplomatyczna | Rodzaj::Wzor1976 => Pas::Brak,
             Rodzaj::Wojskowa => Pas::Flaga,
             _ => Pas::Euro,
         };
@@ -356,6 +426,83 @@ impl Tablica {
             tloczenie: false,
             zielone: false,
             gasienicowy: false,
+            odmiana: Odmiana76::Zwyczajna,
+            otwory: false,
+        }
+    }
+
+    /// Tablica wzoru 1976 danej odmiany z przykładowym numerem z wzorów zarządzenia.
+    pub fn domyslna_76(odmiana: Odmiana76, format: Format) -> Self {
+        let mut t = Tablica::domyslna(Rodzaj::Wzor1976, format);
+        t.odmiana = odmiana;
+        let (m, p) = match odmiana {
+            Odmiana76::Zwyczajna => ("KW", "U2208"),
+            Odmiana76::Probna => ("GD", "2400"),
+            Odmiana76::Cudzoziemska => ("WA", "1234"),
+            Odmiana76::Dyplomatyczna => ("WA", "06420"),
+        };
+        t.miejsce = m.to_owned();
+        t.pojazd = p.to_owned();
+        if !t.formaty().contains(&format) {
+            t.format = Format::Jedno;
+        }
+        t
+    }
+
+    /// Wymiary tablicy w milimetrach.
+    pub fn wymiary(&self) -> (f32, f32) {
+        self.wymiary_formatu(self.format)
+    }
+
+    pub fn wymiary_formatu(&self, f: Format) -> (f32, f32) {
+        if self.rodzaj != Rodzaj::Wzor1976 {
+            return f.wymiary();
+        }
+        match (f, self.odmiana) {
+            (Format::Dwu, Odmiana76::Dyplomatyczna) => (330.0, 230.0),
+            (Format::Dwu, _) => (290.0, 230.0),
+            (Format::Motocykl, _) => (190.0, 150.0),
+            _ => (520.0, 120.0),
+        }
+    }
+
+    /// Formaty dostępne dla tej tablicy.
+    pub fn formaty(&self) -> &'static [Format] {
+        if self.rodzaj == Rodzaj::Wzor1976 && matches!(self.odmiana, Odmiana76::Probna | Odmiana76::Dyplomatyczna) {
+            return &[Format::Jedno, Format::Dwu];
+        }
+        self.rodzaj.formaty()
+    }
+
+    pub fn kroj(&self) -> &'static Kroj {
+        if self.rodzaj != Rodzaj::Wzor1976 {
+            return Format::kroj(self.format);
+        }
+        if self.format == Format::Motocykl {
+            &kd::KROJ_M76
+        } else {
+            &kd::KROJ_S76
+        }
+    }
+
+    pub fn tytul_formatu(&self) -> &'static str {
+        if self.rodzaj != Rodzaj::Wzor1976 {
+            return self.format.tytul();
+        }
+        match self.format {
+            Format::Dwu => "Dwurzędowa wz. 1976",
+            Format::Motocykl => "Motocyklowa wz. 1976",
+            _ => "Jednorzędowa wz. 1976",
+        }
+    }
+
+    /// Szerokość pola zajmowanego przez znak (wz. 1976: własna szerokość znaku).
+    pub fn szer_znaku(&self, c: char) -> f32 {
+        let kroj = self.kroj();
+        if self.rodzaj == Rodzaj::Wzor1976 {
+            kroj.glify.iter().find(|g| g.znak == c).map_or(kroj.szer_lit, |g| g.szer)
+        } else {
+            szer_pola(kroj, c)
         }
     }
 
@@ -369,6 +516,7 @@ impl Tablica {
             Rodzaj::Indywidualna | Rodzaj::Tymczasowa | Rodzaj::Badawcza | Rodzaj::Sportowa | Rodzaj::Wojskowa => (2, 2),
             Rodzaj::Profesjonalna | Rodzaj::Sluzby => (3, 3),
             Rodzaj::Dyplomatyczna => (1, 1),
+            Rodzaj::Wzor1976 => (2, 2),
         }
     }
 
@@ -379,6 +527,7 @@ impl Tablica {
         }
         match self.rodzaj {
             Rodzaj::Dyplomatyczna => 6,
+            Rodzaj::Wzor1976 if matches!(self.odmiana, Odmiana76::Probna | Odmiana76::Cudzoziemska) => 4,
             Rodzaj::Zabytkowa | Rodzaj::Badawcza => 3,
             Rodzaj::Tymczasowa | Rodzaj::Sportowa | Rodzaj::Sluzby => 4,
             Rodzaj::Wojskowa if self.gasienicowy || self.format == Format::Motocykl => 4,
@@ -397,6 +546,7 @@ impl Tablica {
             Rodzaj::Dyplomatyczna => "Województwo",
             Rodzaj::Wojskowa => "Przeznaczenie",
             Rodzaj::Sluzby => "Wyróżnik służby",
+            Rodzaj::Wzor1976 => "Województwo",
         }
     }
 
@@ -411,6 +561,7 @@ impl Tablica {
             Rodzaj::Dyplomatyczna => dane::lista_wojewodztw(),
             Rodzaj::Wojskowa => dane::lista_wojsko(),
             Rodzaj::Sluzby => dane::lista_sluzby(),
+            Rodzaj::Wzor1976 => dane::lista_wojewodztw_76(),
         }
     }
 
@@ -420,6 +571,21 @@ impl Tablica {
         let pierwsza = m.chars().next()?;
         if self.format == Format::Zmniejszona {
             return dane::wojewodztwo(pierwsza).filter(|_| m.len() == 1).map(|w| format!("województwo {w}"));
+        }
+        if self.rodzaj == Rodzaj::Wzor1976 {
+            let woj = dane::znajdz(dane::lista_wojewodztw_76(), m)?;
+            return Some(match self.odmiana {
+                Odmiana76::Zwyczajna => woj.nazwa.clone(),
+                Odmiana76::Probna => format!("znaki próbne, {}", woj.nazwa),
+                Odmiana76::Cudzoziemska => format!("cudzoziemcy, {}", woj.nazwa),
+                Odmiana76::Dyplomatyczna => {
+                    if m == "WA" {
+                        "misje dyplomatyczne".to_owned()
+                    } else {
+                        format!("{} (dyplomatyczne miały zawsze WA)", woj.nazwa)
+                    }
+                }
+            });
         }
         match self.rodzaj {
             Rodzaj::Zwyczajna | Rodzaj::Zabytkowa | Rodzaj::Elektryczna => {
@@ -443,6 +609,7 @@ impl Tablica {
                 let druga = m.chars().nth(1)?;
                 (m.len() == 2 && pierwsza == 'U' && LITERY.contains(druga) && druga != 'O' && druga != 'U').then(|| "Siły Zbrojne RP".to_owned())
             }
+            Rodzaj::Wzor1976 => None,
             Rodzaj::Sluzby => {
                 if let Some(w) = dane::znajdz(dane::lista_sluzby(), m) {
                     return Some(format!("{} – {}", w.grupa, w.nazwa));
@@ -500,6 +667,11 @@ impl Tablica {
                 }
             }
             Rodzaj::Sluzby => SLUZ,
+            Rodzaj::Wzor1976 => match self.odmiana {
+                Odmiana76::Zwyczajna => W76_ZWYCZAJNA,
+                Odmiana76::Probna | Odmiana76::Cudzoziemska => W76_CZTERY,
+                Odmiana76::Dyplomatyczna => W76_DYPL,
+            },
         }
     }
 
@@ -599,6 +771,16 @@ impl Tablica {
         let czysc = |s: &str| -> Vec<char> { s.chars().map(|c| c.to_ascii_uppercase()).filter(|c| c.is_ascii_digit() || LITERY.contains(*c)).collect() };
         let g1 = czysc(&self.miejsce);
         let mut g2 = czysc(&self.pojazd);
+        if self.rodzaj == Rodzaj::Wzor1976 {
+            let mut g1 = g1;
+            if let Some(litera) = self.odmiana.przedrostek() {
+                g1.insert(0, litera);
+            } else if self.odmiana == Odmiana76::Zwyczajna && g2.first().is_some_and(|c| !c.is_ascii_digit()) {
+                // litera serii stoi w jednej grupie z wyróżnikiem województwa: "KWU 2208"
+                g1.push(g2.remove(0));
+            }
+            return (g1, g2);
+        }
         if self.rodzaj == Rodzaj::Badawcza {
             g2.push('B');
         }
@@ -610,6 +792,9 @@ impl Tablica {
     }
 
     pub fn barwy(&self) -> ([u8; 4], [u8; 4]) {
+        if self.rodzaj == Rodzaj::Wzor1976 {
+            return self.odmiana.barwy();
+        }
         let (tlo, znaki) = self.rodzaj.barwy();
         if self.zielone && self.rodzaj == Rodzaj::Indywidualna {
             (ZIELONE_TLO, znaki)
@@ -619,7 +804,7 @@ impl Tablica {
     }
 
     pub fn ma_nalepke_legalizacyjna(&self) -> bool {
-        !self.rodzaj.tymczasowa()
+        !self.rodzaj.tymczasowa() && self.rodzaj != Rodzaj::Wzor1976
     }
 }
 
@@ -715,15 +900,18 @@ const NAL_H: f32 = 30.0;
 
 impl Tablica {
     fn uklad(&self) -> Uklad {
+        if self.rodzaj == Rodzaj::Wzor1976 {
+            return self.uklad_1976();
+        }
         let (g1, g2) = self.grupy();
-        let kroj = self.format.kroj();
+        let kroj = self.kroj();
         let mut u = Uklad::default();
         let n1 = g1.len();
         let n2 = g2.len();
         let nl = liter(&g2);
         let razem: Vec<char> = g1.iter().chain(g2.iter()).copied().collect();
         let r = self.rodzaj;
-        let (w, _h) = self.format.wymiary();
+        let (w, _h) = self.wymiary();
         let bez_pasa = self.pas == Pas::Brak;
 
         match self.format {
@@ -992,7 +1180,7 @@ impl Tablica {
         if n1 == 0 || n1 >= u.pola.len() {
             return;
         }
-        let kroj = self.format.kroj();
+        let kroj = self.kroj();
         let p = &u.pola[n1 - 1];
         let koniec = p.x + szer_pola(kroj, p.znak) * p.sk;
         let pocz = u.pola[n1].x;
@@ -1047,13 +1235,14 @@ impl Tablica {
 
     /// Pełny rysunek tablicy w milimetrach.
     pub fn scena(&self) -> Scena {
-        let (w, h) = self.format.wymiary();
+        let (w, h) = self.wymiary();
         let mut s = Scena::nowa(w, h);
         let (tlo, barwa) = self.barwy();
         let u = self.uklad();
-        let kroj = self.format.kroj();
+        let kroj = self.kroj();
 
-        s.wypelnij(prostokat_zaokr(0.0, 0.0, w, h, 10.0), tlo);
+        let stara = self.rodzaj == Rodzaj::Wzor1976;
+        s.wypelnij(prostokat_zaokr(0.0, 0.0, w, h, if stara { 6.0 } else { 10.0 }), tlo);
 
         // --- pas z symbolem UE albo flagą i znakiem PL
         if self.pas != Pas::Brak {
@@ -1090,13 +1279,30 @@ impl Tablica {
         }
 
         // --- ramka obrzeża: pokrycie barwne o szerokości 4 mm
-        let mut ramka = prostokat_zaokr(1.0, 1.0, w - 2.0, h - 2.0, 9.0);
-        ramka.extend(prostokat_zaokr(5.0, 5.0, w - 10.0, h - 10.0, 5.0));
+        let (ramka, barwa_ramki) = if stara {
+            // tablice wz. 1976 nie mają barwnej ramki - tylko wytłoczone obrzeże w kolorze tła
+            let mut r = prostokat_zaokr(1.2, 1.2, w - 2.4, h - 2.4, 4.8);
+            r.extend(prostokat_zaokr(4.2, 4.2, w - 8.4, h - 8.4, 2.2));
+            let jasniej = |v: u8| v.saturating_add(16);
+            (r, [jasniej(tlo[0]), jasniej(tlo[1]), jasniej(tlo[2]), 255])
+        } else {
+            let mut r = prostokat_zaokr(1.0, 1.0, w - 2.0, h - 2.0, 9.0);
+            r.extend(prostokat_zaokr(5.0, 5.0, w - 10.0, h - 10.0, 5.0));
+            (r, barwa)
+        };
         let ramka: Sciezka = Arc::new(ramka);
         if self.tloczenie {
             self.cien(&mut s, &ramka, Mac::JEDN, tlo);
         }
-        s.wypelnij_m(ramka, barwa, Mac::JEDN);
+        s.wypelnij_m(ramka, barwa_ramki, Mac::JEDN);
+
+        // --- otwory montażowe (wzory nr 1-7 z 1976 r.: 9 x 7 mm, 10 mm od krawędzi)
+        if stara && self.otwory {
+            for (x, y) in self.otwory_76() {
+                s.wypelnij(prostokat_zaokr(x - 4.5, y - 3.5, 9.0, 7.0, 3.5), [6, 6, 6, 255]);
+                s.obrysuj(prostokat_zaokr(x - 4.5, y - 3.5, 9.0, 7.0, 3.5), [96, 96, 96, 255], 0.5, None);
+            }
+        }
 
         // --- miejsce na nalepkę legalizacyjną
         if let Some((x, y)) = u.nalepka {
@@ -1192,14 +1398,89 @@ impl Tablica {
         s.wypelnij_m(sc.clone(), [255, 255, 255, if jasne_tlo { 150 } else { 40 }], b);
     }
 
+    /// Układ znaków na tablicach wzoru 1976, zmierzony z wzorów nr 1-7 zarządzenia z 15.03.1976.
+    /// Znaki stoją w stałych polach (np. litery od 20 do 220 mm, cyfry od 273 do 500 mm na tablicy
+    /// jednorzędowej); odstęp maleje, gdy w grupie jest szersza litera M lub W.
+    fn uklad_1976(&self) -> Uklad {
+        let (g1, g2) = self.grupy();
+        let mut u = Uklad::default();
+        let szer = |c: char| self.szer_znaku(c);
+        // (znaki, początek, dostępna szerokość, największy odstęp, y)
+        let mut rzad = |znaki: &[char], x0: f32, zakres: f32, odst_max: f32, y: f32| {
+            let n = znaki.len();
+            if n == 0 {
+                return;
+            }
+            let suma: f32 = znaki.iter().map(|&c| szer(c)).sum();
+            let mut odst = if n > 1 { ((zakres - suma) / (n - 1) as f32).min(odst_max) } else { 0.0 };
+            let mut sk = 1.0;
+            if n > 1 && odst < 5.0 {
+                odst = 5.0;
+                let dost = zakres - odst * (n - 1) as f32;
+                if suma > dost {
+                    sk = dost / suma;
+                }
+            } else if n == 1 && suma > zakres {
+                sk = zakres / suma;
+            }
+            let mut x = x0;
+            for &c in znaki {
+                u.pola.push(Pole { znak: c, x, y, sk });
+                x += szer(c) * sk + odst;
+            }
+        };
+        let dypl = self.odmiana == Odmiana76::Dyplomatyczna;
+        let ile = g2.len().min(2);
+        match self.format {
+            Format::Dwu if dypl => {
+                // wzór nr 4 (330 x 230): "GD 06" / "420"
+                rzad(&g1, 24.0, 129.0, 21.0, 20.0);
+                rzad(&g2[..ile], 198.0, 108.0, 22.0, 20.0);
+                rzad(&g2[ile..], 54.0, 222.0, 23.5, 130.0);
+            }
+            Format::Dwu => {
+                // wzory nr 2 i 7 (290 x 230)
+                rzad(&g1, 26.0, 238.0, 22.5, 20.0);
+                rzad(&g2, 26.0, 238.0, 22.0, 130.0);
+            }
+            Format::Motocykl => {
+                // wzór nr 5 (190 x 150)
+                rzad(&g1, 15.0, 160.0, 16.5, 20.0);
+                rzad(&g2, 15.0, 160.0, 16.0, 85.0);
+            }
+            _ if dypl => {
+                // wzór nr 3: "GD 06 420" - kod państwa oddzielony od numeru
+                rzad(&g1, 20.0, 126.0, 18.0, 20.0);
+                rzad(&g2[..ile], 199.0, 104.0, 18.0, 20.0);
+                rzad(&g2[ile..], 335.0, 165.0, 18.0, 20.0);
+            }
+            _ => {
+                // wzory nr 1 i 6 (520 x 120)
+                rzad(&g1, 20.0, 200.0, 19.0, 20.0);
+                rzad(&g2, 273.0, 227.0, 19.0, 20.0);
+            }
+        }
+        u
+    }
+
+    /// Środki otworów montażowych wg wzorów z 1976 r.
+    fn otwory_76(&self) -> Vec<(f32, f32)> {
+        let (w, h) = self.wymiary();
+        match (self.format, self.odmiana) {
+            (Format::Motocykl, _) => vec![(95.0, 10.0), (95.0, h - 10.0)],
+            (Format::Dwu, Odmiana76::Dyplomatyczna) => vec![(31.0, 10.0), (w - 31.0, 10.0), (31.0, h - 10.0), (w - 31.0, h - 10.0)],
+            (Format::Dwu, _) => vec![(11.0, 10.0), (w - 11.0, 10.0), (11.0, h - 10.0), (w - 11.0, h - 10.0)],
+            _ => vec![(126.0, 10.0), (w - 126.0, 10.0), (126.0, h - 10.0), (w - 126.0, h - 10.0)],
+        }
+    }
+
     /// Prawa krawędź ostatniego znaku każdego rzędu (do testów układu).
     #[cfg(test)]
     fn konce(&self) -> Vec<f32> {
         let u = self.uklad();
-        let kroj = self.format.kroj();
         let mut v: Vec<(f32, f32)> = Vec::new();
         for p in &u.pola {
-            let k = p.x + szer_pola(kroj, p.znak) * p.sk;
+            let k = p.x + self.szer_znaku(p.znak) * p.sk;
             match v.iter_mut().find(|(y, _)| (*y - p.y).abs() < 0.1) {
                 Some(e) => e.1 = e.1.max(k),
                 None => v.push((p.y, k)),
@@ -1256,14 +1537,62 @@ mod testy {
     }
 
     #[test]
+    fn wzor_1976_wg_wzorow_zarzadzenia() {
+        // wzór nr 1: litery w polu 20-220 mm, cyfry w polu 273-500 mm
+        let tab = Tablica::domyslna_76(Odmiana76::Zwyczajna, Format::Jedno);
+        assert_eq!(tab.numer(), "KWU 2208");
+        assert_eq!(tab.wymiary(), (520.0, 120.0));
+        let u = tab.uklad();
+        assert!((u.pola[0].x - 20.0).abs() < 0.01 && (u.pola[3].x - 273.0).abs() < 0.01);
+        assert!((tab.konce()[0] - 500.0).abs() < 0.01);
+        // litera W ma 60 mm - odstępy maleją, pole liter kończy się nadal na 220 mm
+        assert!((u.pola[2].x + tab.szer_znaku('U') - 220.0).abs() < 0.6);
+        // znaki próbne i cudzoziemskie mają stałą pierwszą literę
+        assert_eq!(Tablica::domyslna_76(Odmiana76::Probna, Format::Jedno).numer(), "XGD 2400");
+        assert_eq!(Tablica::domyslna_76(Odmiana76::Cudzoziemska, Format::Dwu).numer(), "IWA 1234");
+        // dyplomatyczna dwurzędowa jest szersza: 330 x 230
+        let d = Tablica::domyslna_76(Odmiana76::Dyplomatyczna, Format::Dwu);
+        assert_eq!(d.wymiary(), (330.0, 230.0));
+        assert_eq!(d.uklad().pola.iter().filter(|p| p.y < 100.0).count(), 4);
+        // tablica państwowa: trzy cyfry i litera
+        let mut p = Tablica::domyslna_76(Odmiana76::Zwyczajna, Format::Jedno);
+        p.pojazd = "A234C".to_owned();
+        assert!(p.pojazd_zgodny());
+        assert_eq!(p.numer(), "KWA 234C");
+        assert!((p.konce()[0] - 500.0).abs() < 0.01);
+    }
+
+    #[test]
     fn kazda_kombinacja_daje_poprawny_rysunek() {
         let mut los = Los(12345);
+        let mut wzorce: Vec<Tablica> = Vec::new();
         for &r in RODZAJE {
+            if r == Rodzaj::Wzor1976 {
+                for &o in ODMIANY76 {
+                    let baza = Tablica::domyslna_76(o, Format::Jedno);
+                    for &f in baza.formaty() {
+                        let mut t = Tablica::domyslna_76(o, f);
+                        wzorce.push(t.clone());
+                        t.otwory = true;
+                        wzorce.push(t);
+                    }
+                }
+                continue;
+            }
             for &f in r.formaty() {
                 for &p in r.pasy() {
+                    let mut t = Tablica::domyslna(r, f);
+                    t.pas = p;
+                    wzorce.push(t);
+                }
+            }
+        }
+        for wzor in wzorce {
+            let (r, f) = (wzor.rodzaj, wzor.format);
+            {
+                {
                     for nal in [Nalepka::Brak, Nalepka::Miejsce, Nalepka::Jest] {
-                        let mut tab = Tablica::domyslna(r, f);
-                        tab.pas = p;
+                        let mut tab = wzor.clone();
                         tab.nalepka = nal;
                         tab.tloczenie = nal == Nalepka::Jest;
                         assert!(tab.miejsce_zgodne(), "{r:?} {f:?}: miejsce {}", tab.miejsce);
@@ -1271,21 +1600,21 @@ mod testy {
                         for _ in 0..12 {
                             tab.losuj(&mut los);
                             assert!(tab.pojazd_zgodny(), "{r:?} {f:?}: wylosowano {}", tab.pojazd);
-                            let (w, h) = f.wymiary();
+                            let (w, h) = tab.wymiary();
                             let u = tab.uklad();
                             let (g1, g2) = tab.grupy();
                             assert_eq!(u.pola.len(), g1.len() + g2.len());
                             for pole in &u.pola {
                                 assert!((pole.sk - 1.0).abs() < 1e-4, "{r:?} {f:?} {}: ściśnięte znaki", tab.numer());
-                                assert!(pole.x >= 7.0 && pole.x + szer_pola(f.kroj(), pole.znak) <= w - 7.0, "{r:?} {f:?} {}: znak poza tablicą", tab.numer());
-                                assert!(pole.y >= 7.0 && pole.y + f.kroj().wys <= h - 7.0);
+                                assert!(pole.x >= 7.0 && pole.x + tab.szer_znaku(pole.znak) <= w - 7.0, "{r:?} {f:?} {}: znak poza tablicą", tab.numer());
+                                assert!(pole.y >= 7.0 && pole.y + tab.kroj().wys <= h - 7.0);
                             }
                             // znaki nie mogą na siebie nachodzić
                             for a in 0..u.pola.len() {
                                 for b in a + 1..u.pola.len() {
                                     let (pa, pb) = (&u.pola[a], &u.pola[b]);
                                     if (pa.y - pb.y).abs() < 1.0 {
-                                        assert!(pb.x >= pa.x + szer_pola(f.kroj(), pa.znak) + 3.9, "{r:?} {f:?} {}: znaki za blisko", tab.numer());
+                                        assert!(pb.x >= pa.x + tab.szer_znaku(pa.znak) + 3.9, "{r:?} {f:?} {}: znaki za blisko", tab.numer());
                                     }
                                 }
                             }

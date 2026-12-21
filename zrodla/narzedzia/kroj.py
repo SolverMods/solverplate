@@ -411,19 +411,19 @@ def zestaw(nazwa):
         p = dict(A=(9.25, 15), B=(23, 21, 23.5), C=25, D=26, F=(38, 35.5), G=(24.5, 22.5, 23, 28), J=(30, 19),
                  K=14, L=43, M=(9, 18), PR=22.5, S=(24.75, 22.25, 25.5), T=47, V=9.25, W=(9, 18, 37), Y=40)
         c = dict(c1=(25, 56), c2=22, c3=(20.5, 20.5, 22.5, 22.5, 0), c4=20, c5=dict(r=26, x0=2.5, trzon=32.2, xb=9),
-                 c6=29.5, c7=5.0, c8=((21.5, 58, 21.5, 60, 20), (21.5, 21.5, 21.5, 26.5, 21.5)))
+                 c6=29.5, c7=0.0, c8=((21.5, 58, 21.5, 60, 20), (21.5, 21.5, 21.5, 26.5, 21.5)))
     elif nazwa == "mot":
         H, W, k, Wc, kc = 45.0, 28.0, 7.0, 28.0, 7.0
         p = dict(A=(7.2, 8.5), B=(14, 12.5, 13.5), C=15, D=15, F=(23, 19), G=(15, 13, 13.5, 15), J=(21, 13),
                  K=11, L=28, M=(7, 14), PR=13, S=(15, 13, 14), T=28, V=7.2, W=(6, 14, 22), Y=22.5)
         c = dict(c1=(16, 31), c2=14.5, c3=(13, 15, 13, 14, 0), c4=11, c5=dict(r=15, x0=1.5, trzon=19, yb=20.5),
-                 c6=16, c7=3.0, c8=((13.5, 32.5, 14.5, 32.5, 12.5), (13.5, 13.5, 14.5, 13.5, 13.5)))
+                 c6=16, c7=0.0, c8=((13.5, 32.5, 14.5, 32.5, 12.5), (13.5, 13.5, 14.5, 13.5, 13.5)))
     elif nazwa == "mrw":
         H, W, k, Wc, kc = 30.0, 20.0, 5.0, 16.0, 5.0
         p = dict(A=(5.2, 5.5), B=(9.5, 8.5, 9), C=10.4, D=11, F=(16, 12.5), G=(10.4, 9.4, 10, 9.4), J=(13, 8),
                  K=9, L=17, M=(5, 10), PR=9, S=(12, 8.75, 8.75), T=18, V=5.2, W=(4, 10, 17), Y=15)
         c = dict(c1=(12, 19), c2=8.2, c3=(7.7, 7.7, 8.3, 8.3, 0.9), c4=6, c5=dict(r=9, x0=1, trzon=14, yb=12.8, prosta=0.6),
-                 c6=11, c7=2.0, c8=((8, 21, 8, 22, 8), (8, 8, 8, 10, 8)))
+                 c6=11, c7=0.0, c8=((8, 21, 8, 22, 8), (8, 8, 8, 10, 8)))
     else:
         raise ValueError(nazwa)
 
@@ -500,3 +500,89 @@ def sciezka(geom, H, dokl=3, tol=0.004):
             s = "M" + " L".join(f"{round(x, dokl):g} {round(H - y, dokl):g}" for x, y in pts) + " Z"
             out.append(s.replace("M", "M", 1))
     return " ".join(out)
+
+
+# --------------------------------------------------------------------------- krój wz. 1976 (szeroki)
+#
+# Tablice czarne z lat 1976-2000 miały znaki wg normy PN-S-73200. Te same wzory - jako "czcionka
+# niebędąca czcionką zwężoną" - są narysowane w skali w załączniku nr 16 do rozporządzenia
+# Dz.U. 2017 poz. 2355 (wyciąga je wyciagnij_szerokie.py -> wzory/kroj_szeroki.json).
+# Wyjątkiem są litery M i W: od 1999 r. (Dz.U. 1999 nr 59 poz. 632, tablice 5 i 6) zmieszczono je
+# w 54 mm, a w 2002 r. zmieniono ponownie. Na wzorach z 1976 r. (M.P. 1976 nr 14 poz. 67) litera M
+# ma około 60 mm szerokości, a jej środek sięga podstawy; W jest jej odpowiednikiem (środek do góry).
+
+import os as _os
+import json as _json
+
+
+def _wczytaj_szeroki():
+    sciezka = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "wzory", "kroj_szeroki.json")
+    with open(sciezka, encoding="utf-8") as f:
+        return _json.load(f)
+
+
+def _z_json(g):
+    return unary_union([Polygon(p[0], p[1:]) for p in g["wielokaty"]]).buffer(0)
+
+
+def _normalizuj(geom, H, szer_nom, tol):
+    """Rysunki poszczególnych znaków mają w pliku nieco różną skalę - sprowadzamy do wymiarów nominalnych."""
+    minx, miny, maxx, maxy = geom.bounds
+    geom = affinity.translate(geom, -minx, -miny)
+    sy = H / (maxy - miny)
+    szer = (maxx - minx) * sy
+    sx = sy * (szer_nom / szer) if abs(szer - szer_nom) <= tol else sy
+    return affinity.scale(geom, sx, sy, origin=(0, 0))
+
+
+def lit_M76(W, H, k, a):
+    """M wz. 1976: środkowe V sięga linii podstawy (ścięcie o szerokości a)."""
+    return lit_M(W, H, k, a, 0.0)
+
+
+def lit_W76(W, H, k, e, g, f):
+    """W wz. 1976: ramiona zewnętrzne pochylone (rozstaw u dołu f), środek sięga górnej krawędzi
+    (ścięcie g), stopki o szerokości e."""
+    x0 = (W - f) / 2
+    xs = (W - g) / 2
+    lewa = Polygon([(0, H), (e, H), (x0 + e, 0), (x0, 0)])
+    lsr = Polygon([(x0, 0), (x0 + e, 0), (xs + g, H), (xs, H)])
+    psr = Polygon([(W - x0 - e, 0), (W - x0, 0), (xs + g, H), (xs, H)])
+    prawa = Polygon([(W - e, H), (W, H), (W - x0, 0), (W - x0 - e, 0)])
+    return suma(lewa, lsr, psr, prawa)
+
+
+def zestaw_1976(nazwa):
+    dane = _wczytaj_szeroki()
+    if nazwa == "s76":
+        src, H, W, Wc, k = dane["sam"], 80.0, 54.0, 43.0, 10.0
+        tol_l, tol_c = 1.6, 1.2
+        mw = dict(W=60.0, a=8.0, e=10.15, g=9.0, f=49.0)
+    else:
+        src, H, W, Wc, k = dane["mot"], 45.0, 32.0, 28.0, 7.0
+        tol_l, tol_c = 1.0, 0.9
+        mw = dict(W=36.0, a=6.0, e=7.1, g=6.0, f=27.0)
+    g = {}
+    for z, opis in src.items():
+        cyfra = z.isdigit()
+        g[z] = _normalizuj(_z_json(opis), H, Wc if cyfra else W, tol_c if cyfra else tol_l)
+    if nazwa == "m76":
+        # w rysunku motocyklowym cyfra 9 i prawa strona litery K są przycięte
+        g["9"] = affinity.rotate(g["6"], 180, origin=(g["6"].bounds[2] / 2, H / 2))
+        ks = _normalizuj(_z_json(dane["sam"]["K"]), 80.0, 54.0, 1.6)
+        # punkt styku ramion litery K w kroju samochodowym -> ta sama proporcja w motocyklowym
+        a_sam = min(x for x, y in ks.exterior.coords if abs(y - 40.0) < 0.6 and x > 12)
+        g["K"] = lit_K(W, H, k, a_sam / 54.0 * W)
+    g["M"] = lit_M76(mw["W"], H, k, mw["a"])
+    g["W"] = lit_W76(mw["W"], H, k, mw["e"], mw["g"], mw["f"])
+    meta = dict(H=H, W=W, k=k, Wc=Wc, kc=k, zast={}, pola_wg_znaku=True)
+    return g, meta
+
+
+_zestaw_2000 = zestaw
+
+
+def zestaw(nazwa):  # noqa: F811 - rozszerzenie o zestawy wz. 1976
+    if nazwa in ("s76", "m76"):
+        return zestaw_1976(nazwa)
+    return _zestaw_2000(nazwa)

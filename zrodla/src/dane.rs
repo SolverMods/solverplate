@@ -218,3 +218,68 @@ pub fn przeznaczenie_dyplomatyczne(nr: u32) -> &'static str {
 pub fn znajdz<'a>(lista: &'a [Wyroznik], kod: &str) -> Option<&'a Wyroznik> {
     lista.iter().find(|w| w.kod == kod)
 }
+
+/// Wyróżniki 49 województw na tablicach wzoru 1976 (stan na 31 grudnia 1998 r.).
+const WOJEWODZTWA_76: &[(&str, &str)] = &[
+    ("bialskopodlaskie", "BP BA BS"),
+    ("białostockie", "BK BT BI"),
+    ("bielskie", "BB BL BO"),
+    ("bydgoskie", "BY BG BD BC"),
+    ("chełmskie", "CH CM CU"),
+    ("ciechanowskie", "CI CN CA"),
+    ("częstochowskie", "CZ CE CO"),
+    ("elbląskie", "EL EG EB"),
+    ("gdańskie", "GD GK GA GN"),
+    ("gorzowskie", "GO GW GR"),
+    ("jeleniogórskie", "JG JE JA"),
+    ("kaliskie", "KL KZ KP"),
+    ("katowickie", "KA KT KB KC KD KX"),
+    ("kieleckie", "KI KE KJ"),
+    ("konińskie", "KN KM KF"),
+    ("koszalińskie", "KO KG KY"),
+    ("krakowskie", "KR KK KW KV"),
+    ("krośnieńskie", "KS KU KH"),
+    ("legnickie", "LG LC LI"),
+    ("leszczyńskie", "LE LS LN"),
+    ("lubelskie", "LU LL LB"),
+    ("łomżyńskie", "LO LM LA"),
+    ("łódzkie", "LD LZ LF LW"),
+    ("nowosądeckie", "NS NO NA"),
+    ("olsztyńskie", "OL ON OT"),
+    ("opolskie", "OP OE OD"),
+    ("ostrołęckie", "OS OK OR"),
+    ("pilskie", "PI PA PY"),
+    ("piotrkowskie", "PT PK PU"),
+    ("płockie", "PL PC PB"),
+    ("poznańskie", "PO PN PZ PW"),
+    ("przemyskie", "PR PM PE"),
+    ("radomskie", "RA RO RD"),
+    ("rzeszowskie", "RZ RE RW"),
+    ("siedleckie", "SE SD ST"),
+    ("sieradzkie", "SI SA SB"),
+    ("skierniewickie", "SK SN SF"),
+    ("słupskie", "SL SP SG"),
+    ("suwalskie", "SU SW SO"),
+    ("szczecińskie", "SZ SC SM"),
+    ("tarnobrzeskie", "TG TB TE"),
+    ("tarnowskie", "TA TN TW"),
+    ("toruńskie", "TO TU TY"),
+    ("wałbrzyskie", "WB WY WH"),
+    ("warszawskie", "WA WS WI WU WG WF WX WZ WM WT WP WV"),
+    ("włocławskie", "WL WK WE"),
+    ("wrocławskie", "WR WO WC WW"),
+    ("zamojskie", "ZA ZM ZC"),
+    ("zielonogórskie", "ZG ZE ZN"),
+];
+
+pub fn lista_wojewodztw_76() -> &'static [Wyroznik] {
+    static L: OnceLock<Vec<Wyroznik>> = OnceLock::new();
+    L.get_or_init(|| {
+        let mut v: Vec<Wyroznik> = WOJEWODZTWA_76
+            .iter()
+            .flat_map(|(woj, kody)| kody.split(' ').map(move |k| Wyroznik { kod: k.to_owned(), nazwa: format!("woj. {woj}"), grupa: String::new() }))
+            .collect();
+        v.sort_by(|a, b| a.kod.cmp(&b.kod));
+        v
+    })
+}

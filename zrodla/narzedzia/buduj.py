@@ -16,8 +16,13 @@ from shapely import affinity
 import kroj
 
 ZNAKI = "ABCDEFGHIJKLMNOPRSTUVWXYZ0123456789"
-ZAOKR = {"sam": 1.5, "mot": 1.2, "mrw": 1.0}
-NAZWY = {"sam": "Samochodowe", "mot": "Motocyklowe", "mrw": "Motorowerowe"}
+ZAOKR = {"sam": 1.5, "mot": 1.2, "mrw": 1.0, "s76": 1.5, "m76": 1.2}
+NAZWY = {"sam": "Samochodowe", "mot": "Motocyklowe", "mrw": "Motorowerowe",
+         "s76": "Wzor1976", "m76": "Wzor1976-Motocyklowe"}
+OPISY = {"sam": "znaki samochodowe", "mot": "znaki motocyklowe", "mrw": "znaki motorowerowe",
+         "s76": "znaki samochodowe wz. 1976 (krój szeroki)", "m76": "znaki motocyklowe wz. 1976 (krój szeroki)"}
+ZRODLA = {"sam": "Dz.U. 2024 poz. 1709, rys. 7", "mot": "Dz.U. 2024 poz. 1709, rys. 7", "mrw": "Dz.U. 2024 poz. 1709, rys. 7",
+          "s76": "M.P. 1976 nr 14 poz. 67; Dz.U. 2017 poz. 2355, zał. 16", "m76": "M.P. 1976 nr 14 poz. 67; Dz.U. 2017 poz. 2355, zał. 16"}
 
 
 def fmt(v):
@@ -45,8 +50,12 @@ def przygotuj_zestaw(nazwa):
         if abs(minx) > 1e-6:
             ge = affinity.translate(ge, -minx, 0)
         szer = round(ge.bounds[2], 3)
-        pole = m["Wc"] if z.isdigit() else m["W"]
-        przes = m["zast"].get(z, (pole - szer) / 2)
+        if m.get("pola_wg_znaku"):
+            # wz. 1976: znaki rozstawiane wg własnej szerokości (M i W są szersze od pozostałych liter)
+            pole, przes = szer, 0.0
+        else:
+            pole = m["Wc"] if z.isdigit() else m["W"]
+            przes = m["zast"].get(z, (pole - szer) / 2)
         wynik.append(dict(znak=z, szer=szer, pole=pole, przes=round(przes, 3), geom=ge,
                           geom_z=kroj.zaokraglij(ge, ZAOKR[nazwa])))
     return wynik, m
@@ -115,6 +124,7 @@ def zapisz_rust(plik, zestawy, symbole):
     w = []
     w.append("// PLIK GENEROWANY przez narzedzia/buduj.py - nie edytować ręcznie.")
     w.append("// Krój znaków wg rys. 7 i 27 załącznika nr 12 do rozporządzenia MI z 8.11.2024 (Dz.U. 2024 poz. 1709).")
+    w.append("// Zestawy S76 i M76 - krój szeroki tablic wz. 1976 (M.P. 1976 nr 14 poz. 67; Dz.U. 2017 poz. 2355, zał. 16).")
     w.append("// Współrzędne w milimetrach, y w dół, początek w lewym górnym rogu znaku.")
     w.append("")
     w.append("pub struct Glif {\n    pub znak: char,\n    /// szerokość samego znaku\n    #[allow(dead_code)]\n    pub szer: f32,\n    /// przesunięcie znaku od lewej krawędzi pola (prostokąta opisanego / zastępczego)\n    pub przes: f32,\n    /// obrys o ostrych narożach (wzór)\n    pub d: &'static str,\n    /// obrys z narożami zaokrąglonymi jak po tłoczeniu (rys. 5)\n    pub dz: &'static str,\n}")
@@ -140,7 +150,8 @@ def zapisz_rust(plik, zestawy, symbole):
 
 
 def zapisz_json(plik, zestawy):
-    dane = {"opis": "Krój znaków polskich tablic rejestracyjnych (Dz.U. 2024 poz. 1709, zał. 12, rys. 7 i 27). "
+    dane = {"opis": "Krój znaków polskich tablic rejestracyjnych (Dz.U. 2024 poz. 1709, zał. 12, rys. 7 i 27; "
+                    "zestawy s76 i m76 - wzór 1976: M.P. 1976 nr 14 poz. 67 oraz Dz.U. 2017 poz. 2355, zał. 16). "
                     "Wymiary w mm; ścieżki SVG, y w dół, początek w lewym górnym rogu znaku.", "zestawy": {}}
     for nazwa, (lista, m) in zestawy.items():
         dane["zestawy"][nazwa] = {
@@ -157,7 +168,7 @@ def zapisz_svg(plik, nazwa, lista, m):
     H = m["H"]
     kol = 9
     odst = H * 0.25
-    komW = m["W"] + odst
+    komW = max(e["pole"] for e in lista) + odst
     komH = H + odst * 1.6
     wiersze = (len(lista) + kol - 1) // kol
     W_ = kol * komW + odst
@@ -165,8 +176,8 @@ def zapisz_svg(plik, nazwa, lista, m):
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W_:.1f} {H_:.1f}" width="{W_:.1f}mm" height="{H_:.1f}mm">',
          f'<rect width="100%" height="100%" fill="#ffffff"/>',
          f'<text x="{odst:.1f}" y="{odst * 0.9:.1f}" font-family="Arial, sans-serif" font-size="{H * 0.085:.2f}" fill="#444">'
-         f'Tablice rejestracyjne PL – znaki {NAZWY[nazwa].lower()}: wys. {H:g} mm, litery szer. {m["W"]:g} / grub. {m["k"]:g} mm, '
-         f'cyfry szer. {m["Wc"]:g} / grub. {m["kc"]:g} mm (Dz.U. 2024 poz. 1709, rys. 7)</text>']
+         f'Tablice rejestracyjne PL – {OPISY[nazwa]}: wys. {H:g} mm, litery szer. {m["W"]:g} / grub. {m["k"]:g} mm, '
+         f'cyfry szer. {m["Wc"]:g} / grub. {m["kc"]:g} mm ({ZRODLA[nazwa]})</text>']
     for i, e in enumerate(lista):
         x = odst + (i % kol) * komW
         y = odst * 1.6 + (i // kol) * komH
@@ -183,7 +194,7 @@ def zapisz_ttf(plik, nazwa, lista, m, zaokr=False):
     from fontTools.pens.ttGlyphPen import TTGlyphPen
     H = m["H"]
     sk = 800.0 / H                      # wysokość znaku = 800 jednostek przy 1000 j./em
-    odstep = {"sam": 13.0, "mot": 9.0, "mrw": 6.0}[nazwa]
+    odstep = {"sam": 13.0, "mot": 9.0, "mrw": 6.0, "s76": 19.0, "m76": 16.0}[nazwa]
     kolejnosc = [".notdef", "space"]
     glify, metryki, cmap = {}, {}, {32: "space", 160: "space"}
     pen = TTGlyphPen(None)
@@ -219,7 +230,7 @@ def zapisz_ttf(plik, nazwa, lista, m, zaokr=False):
         cmap[ord(e["znak"])] = gn
         if e["znak"].isalpha():
             cmap[ord(e["znak"].lower())] = gn
-    rodzina = f"Tablice Rejestracyjne PL {NAZWY[nazwa]}" + (" Tloczone" if zaokr else "")
+    rodzina = f"Tablice Rejestracyjne PL {NAZWY[nazwa].replace('-', ' ')}" + (" Tloczone" if zaokr else "")
     fb = FontBuilder(1000, isTTF=True)
     fb.setupGlyphOrder(kolejnosc)
     fb.setupCharacterMap(cmap)
@@ -240,7 +251,7 @@ def main():
     zrodla, czcionka = sys.argv[1], sys.argv[2]
     tu = os.path.dirname(os.path.abspath(__file__))
     os.makedirs(czcionka, exist_ok=True)
-    zestawy = {n: przygotuj_zestaw(n) for n in ("sam", "mot", "mrw")}
+    zestawy = {n: przygotuj_zestaw(n) for n in ("sam", "mot", "mrw", "s76", "m76")}
     symbole = {
         "SYMBOL_SAMOCHOD": symbol(os.path.join(tu, "wzory", "symbol_samochod.png"), 92.0, 49.0),
         "SYMBOL_MOTOCYKL": symbol(os.path.join(tu, "wzory", "symbol_motocykl.png"), 60.0, 37.0),
